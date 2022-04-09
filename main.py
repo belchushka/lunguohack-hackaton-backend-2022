@@ -1,29 +1,22 @@
 from flask import Flask
-import pyrebase
+import firebase_admin
+from firebase_admin import credentials
+from firebase_admin import db
 
-firebaseConfig = {
-  "apiKey": "AIzaSyDiMTscAw-NO1mxkz00gbgG4agQoaLq438",
-  "databaseURL": "https://mysound-e0296-default-rtdb.firebaseio.com/",
-  "authDomain": "myproje-eec35.firebaseapp.com",
-  "projectId": "myproje-eec35",
-  "storageBucket": "myproje-eec35.appspot.com",
-  "messagingSenderId": "25179047054",
-  "appId": "1:25179047054:web:afd03ead29847260abb5df"
-}
+cred = credentials.Certificate("mysound-e0296-firebase-adminsdk-mv8il-0d608fbbb2.json")
+firebase_admin.initialize_app(cred,{
+    "databaseURL":"https://mysound-e0296-default-rtdb.firebaseio.com/"
+})
 
 app = Flask(__name__)
-firebase = pyrebase.initialize_app(firebaseConfig)
+
+ref = db.reference("/")
 
 @app.route("/getVideos", methods=["GET"])
 def home():
-    result = firebase.get('/', None)
-    print(result)
-    return str(result)
+    res = ref.get()
+    return str(res)
 
-@app.route("/checkValidity", methods=["POST"])
-def home():
-    result = firebase.get('/restaurants', None)
-    return str(result)
 
 
 
