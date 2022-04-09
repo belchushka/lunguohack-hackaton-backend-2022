@@ -57,6 +57,10 @@ def home():
 @app.route("/checkValidity", methods=["POST"])
 def check_validity():
     content = request.json
+    # {
+    #     "user_string":"string",
+    #     "pair_string":"static"
+    # }
 
 
 if __name__ == "__main__":
