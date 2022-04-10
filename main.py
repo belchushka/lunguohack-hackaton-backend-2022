@@ -2,6 +2,9 @@ import shutil
 from flask import Flask, jsonify, request
 from flask_sqlalchemy import SQLAlchemy
 from flask_marshmallow import Marshmallow
+from polyfuzz import PolyFuzz
+from polyfuzz.models import Embeddings
+from flair.embeddings import TransformerWordEmbeddings
 import os
 
 app = Flask(__name__)
@@ -10,6 +13,16 @@ app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
 
 db = SQLAlchemy(app)
 
+def get_difference(s1, s2):
+    from_list = [s1]
+    to_list = [s2]
+
+    embeddings = TransformerWordEmbeddings('bert-base-multilingual-cased')
+    bert = Embeddings(embeddings)
+    model = PolyFuzz(bert)
+    model.match(from_list, to_list)
+
+    return list(model.match(from_list, to_list).get_matches()["Similarity"])[0]
 
 class Video(db.Model):
     _id = db.Column(db.Integer, primary_key=True)
@@ -57,11 +70,13 @@ def home():
 @app.route("/checkValidity", methods=["POST"])
 def check_validity():
     content = request.json
-    # {
-    #     "user_string":"string",
-    #     "pair_string":"static"
-    # }
+    simularity = get_difference(content['user_string'], content['pair_string'])
+    return jsonify({
+        "simularity":simularity,
+        "pair_string":content['pair_string']
+    })
+
 
 
 if __name__ == "__main__":
-    app.run(port=8080)
+    app.run(host="10.17.64.60", port=8000)
